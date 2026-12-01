@@ -1,7 +1,10 @@
+import logging
 from pathlib import Path
 from queue import Queue
 
 from watchdog.events import FileSystemEventHandler
+
+logger = logging.getLogger("watcher")
 
 
 cola_documentos = Queue()
@@ -19,6 +22,6 @@ class PDFHandler(FileSystemEventHandler):
         if archivo.suffix.lower() != ".pdf":
             return
 
-        print(f"Nuevo PDF detectado: {archivo.name}")
+        logger.info(f"Nuevo PDF detectado: {archivo.name}")
 
         cola_documentos.put(archivo)

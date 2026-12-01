@@ -1,15 +1,25 @@
-from queue import Empty
+import logging
 
-from watchdog.observers import Observer
+from logging_config import setup_logging
 
-from config import PDF_INPUT_DIR
+# Configurar el log antes de importar config, así los errores de
+# configuración (.env incompleto, carpeta inválida) también quedan registrados
+setup_logging()
 
-from services.watcher_service import (
+logger = logging.getLogger("main")
+
+from queue import Empty  # noqa: E402
+
+from watchdog.observers import Observer  # noqa: E402
+
+from config import PDF_INPUT_DIR, EMAIL_TEST_MODE, EMAIL_TEST_TO  # noqa: E402
+
+from services.watcher_service import (  # noqa: E402
     PDFHandler,
     cola_documentos
 )
 
-from services.processor_service import procesar_documento
+from services.processor_service import procesar_documento  # noqa: E402
 
 
 def main():
@@ -24,7 +34,12 @@ def main():
 
     observer.start()
 
-    print(f"Monitoreando: {PDF_INPUT_DIR}")
+    logger.info(f"Monitoreando: {PDF_INPUT_DIR}")
+
+    if EMAIL_TEST_MODE:
+        logger.info(f"Modo PRUEBA: todos los correos se envían a {EMAIL_TEST_TO}")
+    else:
+        logger.warning("Modo PRODUCCIÓN: los correos se envían a los clientes")
 
     try:
         while True:
@@ -38,14 +53,14 @@ def main():
             try:
                 procesar_documento(archivo)
 
-            except Exception as error:
-                print(f"Error procesando PDF: {error}")
+            except Exception:
+                logger.exception(f"Error procesando PDF: {archivo.name}")
 
             finally:
                 cola_documentos.task_done()
 
     except KeyboardInterrupt:
-        print("Deteniendo servicio...")
+        logger.info("Deteniendo servicio...")
 
     finally:
         observer.stop()

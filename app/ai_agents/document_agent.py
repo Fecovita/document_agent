@@ -19,8 +19,7 @@ agent = Agent(
     3. Verifica que corresponda al destinatario del PDF.
     4. Si los datos no coinciden, solicita revisión.
     5. Si son correctos, redacta un correo formal.
-    6. Utiliza enviar_correo para enviar el documento
-    en modo de prueba.
+    6. Utiliza enviar_correo para enviar el documento.
     7. Informa el resultado real de la herramienta.
        Si el envío queda bloqueado por la validación del CAE, establece
        requiere_revision=true y explica el motivo en resumen.

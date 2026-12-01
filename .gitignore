@@ -64,3 +64,9 @@ dmypy.json
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Logs de la aplicación
+logs/
+
+# PyInstaller (lo regenera build_exe.ps1)
+*.spec

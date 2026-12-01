@@ -9,6 +9,7 @@ from config import (
 from services.email_service import enviar_email
 from services.file_service import obtener_identificador
 
+from repositories.customer_repository import obtener_cliente
 from repositories.document_repository import (
     reservar_factura,
     registrar_envio,
@@ -36,23 +37,34 @@ def enviar_correo(
     if not archivo.is_file():
         raise FileNotFoundError("Archivo no encontrado")
 
-    if not EMAIL_TEST_MODE:
-        raise PermissionError("Producción no habilitada")
-
     nro_factura = obtener_identificador(archivo.name)
 
-    destinatario = EMAIL_TEST_TO
+    # El destinatario real sale siempre de JD Edwards, nunca del modelo
+    cliente = obtener_cliente(an8)
+
+    if cliente is None:
+        raise ValueError(f"Cliente AN8 {an8} no encontrado. Envío bloqueado.")
+
+    if not cliente["emails"]:
+        raise ValueError(
+            f"El cliente AN8 {an8} no tiene email registrado. Envío bloqueado."
+        )
+
+    destinatario_real = ", ".join(sorted(cliente["emails"]))
+
+    # Se registra la dirección a la que efectivamente se envía
+    destino_envio = EMAIL_TEST_TO if EMAIL_TEST_MODE else destinatario_real
 
     if not reservar_factura(
         nro_factura,
-        destinatario,
+        destino_envio,
         archivo.name
     ):
         return "Factura ya registrada. Envío omitido."
 
     try:
         enviar_email(
-            destinatario=destinatario,
+            destinatario=destinatario_real,
             asunto=asunto,
             cuerpo=cuerpo,
             archivo=archivo
