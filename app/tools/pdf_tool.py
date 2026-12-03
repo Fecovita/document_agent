@@ -1,11 +1,13 @@
 from pathlib import Path
 import pymupdf
 from agents import function_tool
+
+from tools.errores import error_herramienta
 from config import PDF_INPUT_DIR
 
 
 
-@function_tool
+@function_tool(failure_error_function=error_herramienta)
 def leer_pdf(ruta: str) -> str:
     """Lee y devuelve el contenido de un archivo PDF de la carpeta de entrada.
 

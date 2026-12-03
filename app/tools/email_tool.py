@@ -1,5 +1,7 @@
 from agents import function_tool
 
+from tools.errores import error_herramienta
+
 from config import (
     PDF_INPUT_DIR,
     EMAIL_TEST_TO,
@@ -17,7 +19,7 @@ from repositories.document_repository import (
 )
 
 
-@function_tool
+@function_tool(failure_error_function=error_herramienta)
 def enviar_correo(
     an8: int,
     ruta: str,
@@ -70,8 +72,8 @@ def enviar_correo(
             archivo=archivo
         )
 
-    except Exception:
-        registrar_error(nro_factura)
+    except Exception as error:
+        registrar_error(nro_factura, f"{type(error).__name__}: {error}")
         raise
 
     registrar_envio(nro_factura)
